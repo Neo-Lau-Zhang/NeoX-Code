@@ -1,0 +1,19 @@
+/*
+ * Countdown.
+ * Input an integer n, for example 5. Output: "5 4 3 2 1 " then a newline.
+ *
+ * The loop condition is empty, so it tests the current cell (the number).
+ * The body prints the number and a space, moves back and decreases it.
+ */
+&&&&&&&&
+********
+
+:                       # cell 0 = n
+> ++++++++++++++++++++++++++++++++    # cell 1 = 32 (space), set up once before the loop
+<                       # back to cell 0
+[()
+  ;                     # print n
+  > ~                   # print the space stored in cell 1
+  < -                   # back to n, decrement
+]
+>> ++++++++++ ~    # cell 2 = 10 (newline), print it as a character

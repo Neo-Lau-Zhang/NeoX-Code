@@ -1,0 +1,14 @@
+/*
+ * Hello, World! — classic tape logic on an 8 x 8 array.
+ *
+ *   [() ... ]   open a loop whose condition is "current cell != 0"
+ *   >           move the pointer one cell right
+ *   ~           print the current cell as ASCII (value mod 128)
+ *
+ * This is the familiar Brainfuck Hello World shape, translated to
+ * NeoX Code's [()...] loop syntax and ~ character output.
+ */
+&&&&&&&&
+********
+
+++++++++[()>++++[()>++>+++>+++>+<<<<-]>+>+>->>+[()<]<-]>>~>---~+++++++~~+++~>>~<-~<~+++~------~--------~>>+~>++~

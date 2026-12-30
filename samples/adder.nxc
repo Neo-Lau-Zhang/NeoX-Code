@@ -1,0 +1,16 @@
+/*
+ * Add two signed 64-bit numbers.
+ *
+ *   :  read an integer into the current cell
+ *   <  >  move left / right
+ *   ;  print the current cell as a decimal number
+ *
+ * Try input:  20 22      Output:  42
+ */
+&&&&&&&&
+
+:               # cell 0 = first number
+> :             # cell 1 = second number
+[() < + > -]    # move all of cell 1 into cell 0, then cell 1 is zero
+< ;             # print cell 0 (the sum)
+>> ++++++++++ ~   # newline

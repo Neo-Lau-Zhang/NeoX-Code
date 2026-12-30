@@ -1,0 +1,16 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+release/
+
+# Local tooling and generated test files
+*.log
+tests/tmp/
+tests/tmp-*.nxc
+.vscode/
+.idea/
+coverage/
+.DS_Store
+Thumbs.db

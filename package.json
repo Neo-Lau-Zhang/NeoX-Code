@@ -1,0 +1,113 @@
+{
+  "name": "neox-code-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "NeoX Code Studio — a bilingual IDE, debugger, floating memory visualizer and native Windows compiler for the NeoX Code esoteric language.",
+  "author": "NeoX Code Contributors",
+  "license": "MIT",
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev:renderer": "vite --config vite.config.js",
+    "build:renderer": "vite build --config vite.config.js",
+    "test": "node --test tests",
+    "cli": "node scripts/nxc.js",
+    "build:icon": "node scripts/build-icon.js",
+    "build:runtime": "node scripts/build-runtime.js",
+    "build": "npm run build:renderer && npm run build:icon",
+    "build:all": "npm run build && npm run build:runtime",
+    "pack": "npm run build && electron-builder --win dir --x64",
+    "dist": "npm run build && electron-builder --win nsis --x64"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0",
+    "png-to-ico": "3.0.2",
+    "sharp": "0.35.6",
+    "vite": "^7.3.8"
+  },
+  "dependencies": {
+    "@codemirror/autocomplete": "^6.20.4",
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/search": "^6.7.3",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.5",
+    "@lezer/highlight": "^1.2.5",
+    "codemirror": "^6.0.2",
+    "marked": "^16.4.2"
+  },
+  "build": {
+    "appId": "studio.neox.code",
+    "productName": "NeoX Code Studio",
+    "copyright": "Copyright © 2026 NeoX Code Contributors",
+    "asar": true,
+    "compression": "normal",
+    "npmRebuild": false,
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/renderer/**/*",
+      "src/main/**/*",
+      "src/preload.js",
+      "src/core/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "runtime",
+        "to": "runtime",
+        "filter": ["neox-runtime.exe"]
+      },
+      {
+        "from": "docs",
+        "to": "docs",
+        "filter": ["TUTORIAL*.md"]
+      },
+      {
+        "from": "samples",
+        "to": "samples"
+      }
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        }
+      ],
+      "artifactName": "NeoX-Code-Studio-Setup-${version}.${ext}"
+    },
+    "fileAssociations": [
+      {
+        "ext": "nxc",
+        "name": "NeoX Code Source",
+        "description": "NeoX Code source file",
+        "icon": "build/icon.ico",
+        "role": "Editor"
+      }
+    ],
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "selectPerMachineByDefault": false,
+      "displayLanguageSelector": true,
+      "installerLanguages": ["en_US", "zh_CN"],
+      "multiLanguageInstaller": true,
+      "createDesktopShortcut": false,
+      "createStartMenuShortcut": true,
+      "shortcutName": "NeoX Code Studio",
+      "menuCategory": false,
+      "runAfterFinish": true,
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeaderIcon": "build/icon.ico",
+      "deleteAppDataOnUninstall": false,
+      "uninstallDisplayName": "NeoX Code Studio ${version}"
+    }
+  }
+}

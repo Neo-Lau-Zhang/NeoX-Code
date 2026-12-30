@@ -1,0 +1,20 @@
+/*
+ * Read one integer. Print "Y" when it is 42, otherwise print "N".
+ *
+ * A parenthesised condition may change cells while it computes its answer,
+ * but every cell write is rolled back before the branch runs. The condition
+ * is true when the current cell is nonzero AFTER those temporary operations.
+ */
+&&&&&&&&
+********
+
+:                       # cell 0 = n
+{
+  ( ------------------------------------------ )       # n - 42 != 0  ->  n is not 42
+  > ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ ~       # 'N'
+}
+$ {
+  ( )                   # else-if: reached only when n == 42
+  > +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ ~       # 'Y'
+}
+> ++++++++++ ~        # newline

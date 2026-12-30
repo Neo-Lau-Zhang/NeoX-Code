@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="./styles.css" />
+    <title>NeoX Code Studio</title>
+  </head>
+  <body>
+    <!-- SVG icon sprite -->
+    <svg xmlns="http://www.w3.org/2000/svg" class="icon-sprite" aria-hidden="true">
+      <defs>
+        <linearGradient id="neoxLogoGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#38bdf8" />
+          <stop offset="0.55" stop-color="#6366f1" />
+          <stop offset="1" stop-color="#a855f7" />
+        </linearGradient>
+        <linearGradient id="neoxLogoDark" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#0b1628" />
+          <stop offset="1" stop-color="#060c16" />
+        </linearGradient>
+      </defs>
+      <symbol id="i-logo" viewBox="0 0 48 48">
+        <rect x="2" y="2" width="44" height="44" rx="13" fill="url(#neoxLogoGrad)" />
+        <rect x="2" y="2" width="44" height="44" rx="13" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="1" />
+        <g fill="#07111f" opacity="0.9">
+          <rect x="10" y="10" width="6" height="6" rx="1.6" />
+          <rect x="19" y="10" width="6" height="6" rx="1.6" />
+          <rect x="28" y="10" width="6" height="6" rx="1.6" />
+          <rect x="10" y="19" width="6" height="6" rx="1.6" />
+          <rect x="28" y="19" width="6" height="6" rx="1.6" />
+          <rect x="10" y="28" width="6" height="6" rx="1.6" />
+          <rect x="19" y="28" width="6" height="6" rx="1.6" />
+          <rect x="28" y="28" width="6" height="6" rx="1.6" />
+        </g>
+        <rect x="19" y="19" width="6" height="6" rx="1.6" fill="#f8fafc" />
+        <circle cx="22" cy="22" r="1.2" fill="#6366f1" />
+      </symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.1v13.8L19.5 12z" fill="currentColor" stroke="none" /></symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6.5" y="5" width="3.8" height="14" rx="1.1" fill="currentColor" stroke="none" /><rect x="13.7" y="5" width="3.8" height="14" rx="1.1" fill="currentColor" stroke="none" /></symbol>
+      <symbol id="i-step" viewBox="0 0 24 24"><path d="M6 5v14l10-7z" fill="currentColor" stroke="none" /><rect x="17.6" y="5" width="2.6" height="14" rx="1.1" fill="currentColor" stroke="none" /></symbol>
+      <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.2" fill="currentColor" stroke="none" /></symbol>
+      <symbol id="i-debug" viewBox="0 0 24 24"><circle cx="12" cy="13" r="5.4" /><path d="M8.2 9.3L6.3 7.4M15.8 9.3l1.9-1.9M5 13H2.3M5 17l-2.5 1.6M19 13h2.7M19 17l2.5 1.6M9 8.8V7.2a3 3 0 0 1 6 0v1.6M12 10.5v5.8M9.6 12.4h4.8M9.6 15.3h4.8" /></symbol>
+      <symbol id="i-package" viewBox="0 0 24 24"><path d="M12 2.7l8.5 4.8v9L12 21.3l-8.5-4.8v-9L12 2.7z" /><path d="M3.5 7.5L12 12.3l8.5-4.8M12 12.3v9" /></symbol>
+      <symbol id="i-chip" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.2" /><rect x="9.6" y="9.6" width="4.8" height="4.8" rx="1" /><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3" /></symbol>
+      <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15.5H6.5A2.5 2.5 0 0 0 4 21V5.5z" /><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20M8 7h8M8 10.5h6" /></symbol>
+      <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10" /><circle cx="16" cy="7" r="2.2" /><circle cx="8" cy="17" r="2.2" /></symbol>
+      <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6.5A2 2 0 0 1 5 4.5h5l2 2.5h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-10z" /></symbol>
+      <symbol id="i-folder-open" viewBox="0 0 24 24"><path d="M3 8V6a2 2 0 0 1 2-2h5l2 2.5h7a2 2 0 0 1 2 2V10" /><path d="M3 19l2.3-8.4a1.5 1.5 0 0 1 1.4-1.1h13a1 1 0 0 1 1 1.3L18.5 19H3z" /></symbol>
+      <symbol id="i-file-plus" viewBox="0 0 24 24"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8l-5-5z" /><path d="M14 3v5h5M12 11v6M9 14h6" /></symbol>
+      <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8l-5-5z" /><path d="M14 3v5h5" /></symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6.3" /><path d="M20 4v7h-7" /></symbol>
+      <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" /></symbol>
+      <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7" /></symbol>
+      <symbol id="i-chevron-up" viewBox="0 0 24 24"><path d="M5 15l7-7 7 7" /></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></symbol>
+      <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14" /></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" /></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l.8 12a2 2 0 0 0 2 1.8h5.4a2 2 0 0 0 2-1.8L18.5 7M10 11v6M14 11v6" /></symbol>
+      <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3L10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5 21 3z" /></symbol>
+      <symbol id="i-github" viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77 5.44 5.44 0 0 0 3.5 8.55c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22" /></symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.2 5.2 0 0 0-7.4 0L12 6l-1.4-1.4a5.2 5.2 0 0 0-7.4 7.4L12 21l8.8-9a5.2 5.2 0 0 0 0-7.4z" /></symbol>
+      <symbol id="i-dollar" viewBox="0 0 24 24"><path d="M12 3v18M16.5 7.5c0-2-1.8-3-4.5-3s-4.5 1-4.5 3.3c0 2.7 9 1.4 9 4.5 0 2.2-2 3.2-4.5 3.2s-4.5-1-4.5-3" /></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7" /></symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 4.3L2.7 17.5A1.5 1.5 0 0 0 4 19.8h16a1.5 1.5 0 0 0 1.3-2.3L13.7 4.3a2 2 0 0 0-3.4 0z" /><path d="M12 9v4.5M12 17h.01" /></symbol>
+      <symbol id="i-loader" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9" /></symbol>
+      <symbol id="i-terminal" viewBox="0 0 24 24"><path d="M4 17l5-5-5-5M11 19h9" /></symbol>
+      <symbol id="i-fit" viewBox="0 0 24 24"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5" /></symbol>
+      <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h11l3 3v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" /><path d="M7 3v6h8V3M7 21v-7h10v7" /></symbol>
+      <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5" /></symbol>
+      <symbol id="i-chevrons-left" viewBox="0 0 24 24"><path d="M11 5l-7 7 7 7M19 5l-7 7 7 7" /></symbol>
+      <symbol id="i-chevrons-right" viewBox="0 0 24 24"><path d="M13 5l7 7-7 7M5 5l7 7-7 7" /></symbol>
+      <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6" /></symbol>
+      <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3zM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z" /></symbol>
+    </svg>
+
+    <div id="app">
+      <!-- Title bar -->
+      <header class="titlebar">
+        <div class="brand">
+          <svg class="brand-svg" viewBox="0 0 48 48" aria-hidden="true"><use href="#i-logo" /></svg>
+          <div class="brand-text">
+            <div class="brand-name">NeoX <span>Code</span></div>
+            <div class="brand-sub" data-i18n="app.studio">CODE STUDIO</div>
+          </div>
+        </div>
+        <div class="titlebar-center">
+          <span class="titlebar-pulse"></span>
+          <span id="titleFilename">NeoX Code Studio</span>
+          <span class="titlebar-pill" data-i18n="app.ide">IDE</span>
+        </div>
+        <div class="titlebar-right">
+          <span class="workspace-pill"><span class="led"></span><span data-i18n="titlebar.workspace">本地工作区</span></span>
+        </div>
+      </header>
+
+      <div class="app-body">
+        <!-- Activity rail -->
+        <nav class="activity-rail" aria-label="Primary actions">
+          <button class="rail-btn active" type="button" data-action="focusSidebar" data-i18n-title="sidebar.explorer">
+            <svg class="icon"><use href="#i-folder" /></svg>
+          </button>
+          <div class="rail-divider"></div>
+          <button class="rail-btn" type="button" data-action="run" data-i18n-title="toolbar.runTip">
+            <svg class="icon"><use href="#i-play" /></svg>
+          </button>
+          <button class="rail-btn" type="button" data-action="debug" data-i18n-title="toolbar.debugTip">
+            <svg class="icon"><use href="#i-debug" /></svg>
+          </button>
+          <button class="rail-btn" type="button" data-action="toggleTutorial" data-i18n-title="toolbar.tutorialTip">
+            <svg class="icon"><use href="#i-book" /></svg>
+          </button>
+          <div class="rail-spacer"></div>
+          <button class="rail-btn" type="button" data-action="openSettings" data-i18n-title="toolbar.settingsTip">
+            <svg class="icon"><use href="#i-sliders" /></svg>
+          </button>
+        </nav>
+
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+          <div class="sidebar-scroll">
+            <div class="sidebar-head">
+              <div>
+                <div class="eyebrow" data-i18n="sidebar.explorer">资源管理器</div>
+                <div class="sidebar-title">NeoX <span>Code</span></div>
+              </div>
+              <button class="icon-btn" type="button" id="sidebarCollapse" data-i18n-title="sidebar.explorer">
+                <svg class="icon"><use href="#i-chevrons-left" /></svg>
+              </button>
+            </div>
+            <div class="sidebar-actions">
+              <button class="btn btn-primary-soft" type="button" data-action="openFolder">
+                <svg class="icon"><use href="#i-folder-open" /></svg>
+                <span data-i18n="sidebar.openFolder">打开文件夹</span>
+              </button>
+              <button class="btn btn-ghost" type="button" data-action="newFile">
+                <svg class="icon"><use href="#i-file-plus" /></svg>
+                <span data-i18n="sidebar.newFile">新建文件</span>
+              </button>
+            </div>
+
+            <section class="side-section">
+              <div class="section-label">
+                <span data-i18n="sidebar.workspace">工作区</span>
+                <button class="mini-btn" type="button" id="refreshFolder" data-i18n-title="sidebar.refresh">
+                  <svg class="icon"><use href="#i-refresh" /></svg>
+                </button>
+              </div>
+              <div id="workspaceCard" class="workspace-card"></div>
+              <div id="folderTree" class="folder-tree"></div>
+            </section>
+
+            <section class="side-section">
+              <div class="section-label">
+                <span data-i18n="sidebar.examples">示例项目</span>
+                <span class="section-count" id="sampleCount"></span>
+              </div>
+              <div id="samplesList" class="sample-list"></div>
+            </section>
+
+            <section class="side-section">
+              <div class="section-label"><span data-i18n="sidebar.recent">最近打开</span></div>
+              <div id="recentList" class="recent-list"></div>
+            </section>
+          </div>
+          <div class="sidebar-foot">
+            <div class="social-row" role="group" aria-label="Developer links">
+              <button class="social-btn" type="button" data-action="openUrl" data-url="https://github.com/Neo-Lau-Zhang/NeoX-Code" data-i18n-title="sidebar.socialGithub">
+                <svg class="icon"><use href="#i-github" /></svg>
+              </button>
+              <button class="social-btn social-afdian" type="button" data-action="openUrl" data-url="https://afdian.com/a/Neo_L_Z" data-i18n-title="sidebar.socialAfdian">
+                <svg class="icon"><use href="#i-dollar" /></svg>
+              </button>
+              <button class="social-btn social-heart" type="button" data-action="openUrl" data-url="https://space.bilibili.com/18399586" data-i18n-title="sidebar.socialBilibili">
+                <svg class="icon"><use href="#i-heart" /></svg>
+              </button>
+            </div>
+            <span class="sidebar-version">v1.0.0</span>
+          </div>
+        </aside>
+
+        <!-- Main column -->
+        <main class="main-area">
+          <div class="editor-shell">
+            <div class="tabs-row">
+              <div class="tabs" id="tabs"></div>
+              <button class="icon-btn tabs-add" type="button" data-action="newFile" data-i18n-title="tabs.new">
+                <svg class="icon"><use href="#i-plus" /></svg>
+              </button>
+              <div class="tabs-spacer"></div>
+              <div class="tabs-side">
+                <span class="tabs-chip" data-i18n="app.ide">IDE</span>
+              </div>
+            </div>
+
+            <div class="toolbar">
+              <div class="toolbar-group">
+                <button class="tb-btn tb-run" type="button" data-action="run" data-i18n-title="toolbar.runTip">
+                  <svg class="icon"><use href="#i-play" /></svg>
+                  <span data-i18n="toolbar.run">运行</span>
+                  <kbd>F5</kbd>
+                </button>
+                <button class="tb-btn tb-debug" type="button" data-action="debug" data-i18n-title="toolbar.debugTip">
+                  <svg class="icon"><use href="#i-debug" /></svg>
+                  <span data-i18n="toolbar.debug">调试</span>
+                  <kbd>F6</kbd>
+                </button>
+                <button class="tb-btn tb-resume" type="button" data-action="resume" data-i18n-title="toolbar.resumeTip" disabled>
+                  <svg class="icon"><use href="#i-play" /></svg>
+                  <span data-i18n="toolbar.resume">继续</span>
+                  <kbd>F5</kbd>
+                </button>
+                <span class="tb-divider"></span>
+                <button class="tb-icon tb-pause" type="button" data-action="pause" data-i18n-title="toolbar.pauseTip">
+                  <svg class="icon"><use href="#i-pause" /></svg>
+                </button>
+                <button class="tb-icon tb-step" type="button" data-action="step" data-i18n-title="toolbar.stepTip">
+                  <svg class="icon"><use href="#i-step" /></svg>
+                </button>
+                <button class="tb-icon tb-stop danger" type="button" data-action="stop" data-i18n-title="toolbar.stopTip">
+                  <svg class="icon"><use href="#i-stop" /></svg>
+                </button>
+              </div>
+              <div class="toolbar-group toolbar-compile">
+                <button class="tb-btn tb-compile" type="button" data-action="buildExe" data-i18n-title="toolbar.compileTip">
+                  <svg class="icon"><use href="#i-package" /></svg>
+                  <span data-i18n="toolbar.compile">编译为 EXE</span>
+                </button>
+              </div>
+              <div class="toolbar-group toolbar-right">
+                <button class="tb-btn tb-memory" type="button" data-action="toggleMemory" data-i18n-title="toolbar.memoryTip">
+                  <svg class="icon"><use href="#i-chip" /></svg>
+                  <span data-i18n="toolbar.memory">内存</span>
+                </button>
+                <button class="tb-icon tb-tutorial" type="button" data-action="toggleTutorial" data-i18n-title="toolbar.tutorialTip">
+                  <svg class="icon"><use href="#i-book" /></svg>
+                </button>
+                <button class="tb-icon tb-settings" type="button" data-action="openSettings" data-i18n-title="toolbar.settingsTip">
+                  <svg class="icon"><use href="#i-sliders" /></svg>
+                </button>
+                <div class="lang-switch" role="group" aria-label="Interface language">
+                  <button class="lang-btn" type="button" data-action="setLang" data-lang="zh-CN">中</button>
+                  <button class="lang-btn" type="button" data-action="setLang" data-lang="en-US">EN</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="editor-wrap" id="editorWrap">
+              <div class="editor-host" id="editorHost"></div>
+
+              <section class="welcome" id="welcome">
+                <div class="welcome-glow welcome-glow-a"></div>
+                <div class="welcome-glow welcome-glow-b"></div>
+                <div class="welcome-inner">
+                  <div class="welcome-hero">
+                    <div class="welcome-kicker">
+                      <span class="kicker-line"></span>
+                      <span data-i18n="welcome.kicker">欢迎来到 NEOX CODE STUDIO</span>
+                    </div>
+                    <h1 data-i18n="welcome.title">在二维深空里，写下你的第一行代码。</h1>
+                    <p class="welcome-subtitle" data-i18n="welcome.subtitle">NeoX Code 是一门以二维数组为核心的语言：移动指针、读写内存，用最朴素的符号构建属于你的程序。这里是你创作与调试它的工作室。</p>
+                    <div class="welcome-actions">
+                      <button class="btn btn-primary" type="button" data-action="newFile">
+                        <svg class="icon"><use href="#i-file-plus" /></svg>
+                        <span data-i18n="welcome.new">新建文件</span>
+                      </button>
+                      <button class="btn btn-ghost" type="button" data-action="openFile">
+                        <svg class="icon"><use href="#i-folder-open" /></svg>
+                        <span data-i18n="welcome.openFile">打开文件</span>
+                      </button>
+                      <button class="btn btn-ghost" type="button" data-action="openFolder">
+                        <svg class="icon"><use href="#i-folder" /></svg>
+                        <span data-i18n="welcome.openFolder">打开文件夹</span>
+                      </button>
+                      <button class="btn btn-text" type="button" data-action="toggleTutorial">
+                        <svg class="icon"><use href="#i-book" /></svg>
+                        <span data-i18n="welcome.tutorial">阅读教程</span>
+                        <svg class="icon icon-small"><use href="#i-arrow-right" /></svg>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="welcome-grid">
+                    <div class="welcome-card quickstart-card">
+                      <div class="card-heading">
+                        <span class="card-icon"><svg class="icon"><use href="#i-sparkles" /></svg></span>
+                        <span data-i18n="welcome.quickStart">快速开始</span>
+                      </div>
+                      <ul class="quickstart-list">
+                        <li><span class="tip-index">01</span><span data-i18n="welcome.tip1">用 &amp; 和 * 定义数组</span></li>
+                        <li><span class="tip-index">02</span><span data-i18n="welcome.tip2">用 &lt; &gt; ^ \\ 移动指针，用 : ; ~ 输入与输出</span></li>
+                        <li><span class="tip-index">03</span><span data-i18n="welcome.tip3">输入 +9 后按 Tab 展开</span></li>
+                        <li><span class="tip-index">04</span><span data-i18n="welcome.tip4">按 F6 开始调试，在浮窗中观察内存</span></li>
+                        <li><span class="tip-index">05</span><span data-i18n="welcome.tip5">按 F9 或点击行号左侧圆点设置断点</span></li>
+                      </ul>
+                    </div>
+
+                    <div class="welcome-card code-card">
+                      <div class="card-heading">
+                        <span class="card-icon code-icon"><svg class="icon"><use href="#i-terminal" /></svg></span>
+                        <span data-i18n="welcome.exampleTitle">一段最小的 NeoX Code 程序</span>
+                        <span class="code-card-dots"><i></i><i></i><i></i></span>
+                      </div>
+                      <pre class="code-preview"><code><span class="cp-array">&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;
+********</span>
+<span class="cp-comment"># 在 (1, 0) 写入 64 并输出 '@'</span>
+<span class="cp-op">++++++++</span>[<span class="cp-paren">()</span><span class="cp-op">&gt;</span><span class="cp-op">++++++++</span><span class="cp-op">&lt;</span><span class="cp-op">-</span>]<span class="cp-op">&gt;</span><span class="cp-io">~</span></code></pre>
+                      <div class="code-caption" data-i18n="welcome.exampleCaption">在 8 × 8 的数组里写入 64，再用 ~ 输出 ASCII 字符 @</div>
+                    </div>
+                  </div>
+
+                  <div class="welcome-footer">
+                    <span class="welcome-footer-line"></span>
+                    <span data-i18n="welcome.footer">NeoX Code · 为好奇心而生的二维语言</span>
+                    <span class="welcome-footer-line"></span>
+                  </div>
+                </div>
+              </section>
+            </div>
+
+            <!-- Console -->
+            <section class="console-panel" id="consolePanel">
+              <div class="console-tabs">
+                <button class="ctab active" type="button" data-console-tab="terminal">
+                  <svg class="icon"><use href="#i-terminal" /></svg>
+                  <span data-i18n="console.title">运行控制台</span>
+                </button>
+                <button class="ctab" type="button" data-console-tab="problems">
+                  <svg class="icon"><use href="#i-alert" /></svg>
+                  <span data-i18n="console.problems">问题</span>
+                  <span class="badge" id="problemCount">0</span>
+                </button>
+                <div class="console-spacer"></div>
+                <button class="icon-btn console-tool" type="button" data-console-action="copy" data-i18n-title="console.copy">
+                  <svg class="icon"><use href="#i-copy" /></svg>
+                </button>
+                <button class="icon-btn console-tool" type="button" data-console-action="clear" data-i18n-title="console.clear">
+                  <svg class="icon"><use href="#i-trash" /></svg>
+                </button>
+                <span class="console-tool-divider"></span>
+                <button class="icon-btn console-tool" type="button" id="consoleToggle" title="Collapse console">
+                  <svg class="icon" id="consoleToggleIcon"><use href="#i-chevron-down" /></svg>
+                </button>
+              </div>
+              <div class="console-body" id="consoleBody">
+                <div class="terminal-view" id="terminalView">
+                  <div class="log-scroll" id="logScroll">
+                    <div class="log-entries" id="logEntries"></div>
+                    <div class="console-empty" id="terminalEmpty" data-i18n="console.empty">运行或调试程序后，输出会显示在这里。</div>
+                  </div>
+                </div>
+                <div class="problems-view" id="problemsView" hidden>
+                  <div class="problems-list" id="problemsList"></div>
+                </div>
+                <div class="stdin-bar" id="stdinBar">
+                  <span class="stdin-prompt">›_</span>
+                  <label class="stdin-label" for="stdinInput" id="stdinLabel">支持十进制整数或单个字符</label>
+                  <div class="stdin-input-wrap">
+                    <input id="stdinInput" type="text" autocomplete="off" spellcheck="false" data-i18n-placeholder="console.inputPlaceholder" disabled />
+                    <button class="stdin-send" type="button" id="stdinSend" disabled>
+                      <span data-i18n="console.send">发送</span>
+                      <svg class="icon"><use href="#i-send" /></svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <footer class="statusbar">
+              <div class="sb-left">
+                <span class="sb-status"><span class="sb-dot" id="statusDot"></span><span id="statusText">就绪</span></span>
+              </div>
+              <div class="sb-mid">
+                <span class="sb-chip" id="statusSteps"></span>
+                <span class="sb-chip" id="statusPointer"></span>
+                <span class="sb-chip sb-value" id="statusValue"></span>
+              </div>
+              <div class="sb-right">
+                <span class="sb-chip" id="statusIndent"></span>
+                <span class="sb-chip sb-cursor" id="statusCursor"></span>
+              </div>
+            </footer>
+          </div>
+        </main>
+      </div>
+
+      <!-- Floating memory visualizer -->
+      <section class="memory-float" id="memoryFloat" hidden aria-label="Memory Visualizer">
+        <div class="mem-header" id="memHeader">
+          <div class="mem-title">
+            <span class="mem-led"></span>
+            <div>
+              <strong data-i18n="memory.title">内存可视化</strong>
+              <span data-i18n="memory.subtitle">Debug · 二维数组</span>
+            </div>
+          </div>
+          <div class="mem-actions">
+            <button class="mem-btn" type="button" id="memFit" data-i18n-title="memory.fit">
+              <svg class="icon"><use href="#i-fit" /></svg>
+            </button>
+            <button class="mem-btn" type="button" id="memClose" data-i18n-title="memory.close">
+              <svg class="icon"><use href="#i-x" /></svg>
+            </button>
+          </div>
+        </div>
+        <div class="mem-stage" id="memStage">
+          <canvas id="memCanvas"></canvas>
+          <div class="mem-empty" id="memEmpty" data-i18n="memory.empty">开始调试后，这里会显示内存</div>
+          <div class="mem-zoom" id="memZoom">100%</div>
+          <div class="mem-hint" data-i18n="memory.hint">Ctrl + 滚轮缩放 · 中键拖动</div>
+        </div>
+        <div class="mem-footer">
+          <div class="mem-stat"><span class="mem-label" data-i18n="memory.pointer">指针</span><span class="mem-value" id="memPointer">—</span></div>
+          <div class="mem-stat"><span class="mem-label" data-i18n="memory.value">数值</span><span class="mem-value accent" id="memValue">—</span></div>
+          <div class="mem-stats" id="memStats"></div>
+        </div>
+      </section>
+
+      <!-- Settings modal -->
+      <div class="modal-backdrop" id="settingsModal" hidden>
+        <div class="modal settings-modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+          <header class="modal-header">
+            <div class="modal-heading">
+              <span class="modal-icon"><svg class="icon"><use href="#i-sliders" /></svg></span>
+              <div>
+                <h2 id="settingsTitle" data-i18n="settings.title">设置</h2>
+                <p data-i18n="settings.subtitle">个性化你的 NeoX Code Studio</p>
+              </div>
+            </div>
+            <button class="icon-btn modal-close" type="button" data-close-modal="settingsModal"><svg class="icon"><use href="#i-x" /></svg></button>
+          </header>
+          <div class="modal-body">
+            <div class="setting-row">
+              <div class="setting-copy">
+                <strong data-i18n="settings.language">界面语言</strong>
+                <span data-i18n="settings.languageDesc">切换后立即生效。</span>
+              </div>
+              <select class="select" id="settingLanguage">
+                <option value="zh-CN">中文</option>
+                <option value="en-US">English</option>
+              </select>
+            </div>
+            <div class="setting-row">
+              <div class="setting-copy">
+                <strong data-i18n="settings.indent">缩进宽度</strong>
+                <span data-i18n="settings.indentDesc">用于 Tab 补全与自动缩进，默认 4 格。</span>
+              </div>
+              <div class="stepper">
+                <button type="button" data-step-target="settingIndent" data-step="-1"><svg class="icon"><use href="#i-minus" /></svg></button>
+                <input id="settingIndent" type="number" min="1" max="8" value="4" />
+                <button type="button" data-step-target="settingIndent" data-step="1"><svg class="icon"><use href="#i-plus" /></svg></button>
+              </div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-copy">
+                <strong data-i18n="settings.fontSize">编辑器字号</strong>
+                <span data-i18n="settings.fontSizeDesc">调整代码编辑器的文字大小。</span>
+              </div>
+              <div class="stepper">
+                <button type="button" data-step-target="settingFontSize" data-step="-1"><svg class="icon"><use href="#i-minus" /></svg></button>
+                <input id="settingFontSize" type="number" min="11" max="30" value="15" />
+                <button type="button" data-step-target="settingFontSize" data-step="1"><svg class="icon"><use href="#i-plus" /></svg></button>
+              </div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-copy">
+                <strong data-i18n="settings.wrap">自动换行</strong>
+                <span data-i18n="settings.wrapDesc">长行在编辑器宽度内折行显示。</span>
+              </div>
+              <label class="switch">
+                <input id="settingWrap" type="checkbox" checked />
+                <span class="switch-track"><span class="switch-thumb"></span></span>
+              </label>
+            </div>
+          </div>
+          <footer class="modal-footer">
+            <button class="btn btn-ghost" type="button" id="settingsReset" data-i18n="settings.reset">恢复默认</button>
+            <button class="btn btn-primary" type="button" data-close-modal="settingsModal" data-i18n="settings.close">完成</button>
+          </footer>
+        </div>
+      </div>
+
+      <!-- Tutorial modal -->
+      <div class="modal-backdrop" id="tutorialModal" hidden>
+        <div class="modal tutorial-modal" role="dialog" aria-modal="true" aria-labelledby="tutorialTitle">
+          <header class="modal-header">
+            <div class="modal-heading">
+              <span class="modal-icon accent"><svg class="icon"><use href="#i-book" /></svg></span>
+              <div>
+                <h2 id="tutorialTitle" data-i18n="tutorial.title">NeoX Code 教程</h2>
+                <p>NeoX Code Language Reference</p>
+              </div>
+            </div>
+            <button class="icon-btn modal-close" type="button" data-close-modal="tutorialModal"><svg class="icon"><use href="#i-x" /></svg></button>
+          </header>
+          <div class="tutorial-body markdown-body" id="tutorialContent"></div>
+          <footer class="modal-footer">
+            <button class="btn btn-primary" type="button" data-close-modal="tutorialModal" data-i18n="tutorial.close">关闭</button>
+          </footer>
+        </div>
+      </div>
+
+      <!-- Confirm modal -->
+      <div class="modal-backdrop" id="confirmModal" hidden>
+        <div class="modal confirm-modal" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
+          <header class="modal-header">
+            <div class="modal-heading">
+              <span class="modal-icon danger"><svg class="icon"><use href="#i-alert" /></svg></span>
+              <div>
+                <h2 id="confirmTitle" data-i18n="tabs.confirmClose">放弃更改</h2>
+              </div>
+            </div>
+            <button class="icon-btn modal-close" type="button" data-close-modal="confirmModal"><svg class="icon"><use href="#i-x" /></svg></button>
+          </header>
+          <div class="modal-body">
+            <p class="confirm-message" id="confirmMessage"></p>
+          </div>
+          <footer class="modal-footer">
+            <button class="btn btn-ghost" type="button" id="confirmCancel" data-i18n="tabs.cancel">取消</button>
+            <button class="btn btn-danger" type="button" id="confirmAccept" data-i18n="tabs.confirmClose">放弃更改</button>
+          </footer>
+        </div>
+      </div>
+
+      <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+    </div>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

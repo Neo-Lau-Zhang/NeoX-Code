@@ -1,0 +1,11 @@
+/*
+ * The vertical bar inside ( ... | ) asks the loop to re-evaluate its
+ * parenthesised condition at every ']'. The condition below tests
+ * "counter - 5 != 0". Its subtraction is rolled back, then the body runs.
+ * The result is printed from the body: 12345
+ */
+&&&&
+
++++++ >                 # cell 0 = 5 (limit); move to cell 1 (counter = 0)
+[( ----- | ) + ; ]  # condition: counter - 5 != 0
+> ++++++++++ ~        # newline in cell 2
